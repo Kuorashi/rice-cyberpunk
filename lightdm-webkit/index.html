@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NCPD // SECURE ACCESS</title>
+<style>
+/* ── Imports ────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+/* ── Reset & base ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --yellow:    #FCEE0A;
+  --yellow-dim:#D4C800;
+  --black:     #080808;
+  --dark:      #0d0d0d;
+  --red:       #FF003C;
+  --cyan:      #00F5FF;
+  --green:     #9ece6a;
+  --white:     #f0f0f0;
+  --font-tech: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--black);
+  font-family: var(--font-tech);
+}
+
+/* ── Layout split ───────────────────────────────────────────────────────── */
+.screen {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LEFT PANEL  (60%)
+═══════════════════════════════════════════════════════════════════════════ */
+.panel-left {
+  position: relative;
+  flex: 0 0 60%;
+  overflow: hidden;
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Background media placeholder ───────────────────────────────────────── */
+/*
+   Remplace bg.jpg par ton image/vidéo.
+   Pour une vidéo : décommente le tag <video> dans le HTML et commente .bg-media.
+*/
+.bg-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('bg.jpg') center center / cover no-repeat;
+}
+.bg-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(8,8,8,0.10) 0%,
+    rgba(8,8,8,0.40) 75%,
+    rgba(8,8,8,0.85) 100%
+  );
+}
+
+/* ── Scanlines overlay ───────────────────────────────────────────────────── */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.18) 2px,
+    rgba(0,0,0,0.18) 4px
+  );
+}
+
+/* ── Katakana rain ───────────────────────────────────────────────────────── */
+.kanji-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.kanji-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+.kanji-col span {
+  font-family: var(--font-mono);
+  font-size: clamp(18px, 2.2vw, 32px);
+  line-height: 1.25;
+  color: var(--yellow);
+  text-shadow: 0 0 8px var(--yellow), 0 0 20px rgba(252,238,10,0.5);
+  animation: kanji-fall linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes kanji-fall {
+  0%   { transform: translateY(-120%); opacity: 0; }
+  10%  { opacity: 1; }
+  85%  { opacity: 0.9; }
+  100% { transform: translateY(120vh); opacity: 0; }
+}
+
+/* ── Logo top-left ───────────────────────────────────────────────────────── */
+.logo {
+  position: absolute;
+  top: clamp(16px, 3vh, 36px);
+  left: clamp(20px, 3vw, 48px);
+  z-index: 10;
+  user-select: none;
+}
+.logo-main {
+  font-family: var(--font-tech);
+  font-weight: 700;
+  font-size: clamp(22px, 2.8vw, 42px);
+  letter-spacing: 0.12em;
+  color: var(--yellow);
+  text-shadow: 0 0 10px var(--yellow), 0 0 30px rgba(252,238,10,0.6);
+  text-transform: uppercase;
+}
+.logo-main .slash { color: var(--red); text-shadow: 0 0 8px var(--red); }
+.logo-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 0.9vw, 13px);
+  letter-spacing: 0.35em;
+  color: rgba(252,238,10,0.55);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ── Corner brackets ─────────────────────────────────────────────────────── */
+.corner {
+  position: absolute;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+.corner--tl { top: 12px; left: 12px; border-top: 2px solid var(--yellow); border-left: 2px solid var(--yellow); }
+.corner--br { bottom: 12px; right: 12px; border-bottom: 2px solid var(--yellow); border-right: 2px solid var(--yellow); }
+
+/* ── Bottom-left tech info ───────────────────────────────────────────────── */
+.tech-info {
+  position: absolute;
+  bottom: clamp(16px, 3vh, 32px);
+  left: clamp(20px, 3vw, 48px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tech-info span {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.75vw, 11px);
+  color: rgba(252,238,10,0.45);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.tech-info .pulse {
+  color: var(--cyan);
+  text-shadow: 0 0 6px var(--cyan);
+  animation: blink 2.4s ease-in-out infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ── Power controls (bottom-right of left panel) ─────────────────────────── */
+.power-row {
+  position: absolute;
+  bottom: clamp(16px, 3vh, 32px);
+  right: clamp(20px, 2vw, 32px);
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+}
+.power-btn {
+  background: rgba(8,8,8,0.75);
+  border: 1px solid rgba(252,238,10,0.25);
+  color: rgba(252,238,10,0.5);
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 0.65vw, 10px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  cursor: pointer;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.power-btn:hover { color: var(--yellow); border-color: var(--yellow); background: rgba(252,238,10,0.08); }
+.power-btn.danger:hover { color: var(--red); border-color: var(--red); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RIGHT PANEL  (40%)
+═══════════════════════════════════════════════════════════════════════════ */
+.panel-right {
+  flex: 0 0 40%;
+  background: var(--yellow);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(32px, 6vw, 80px) clamp(28px, 5vw, 72px);
+  position: relative;
+  overflow: hidden;
+  transition: opacity 0.7s ease;
+}
+.panel-right::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 0;
+}
+.panel-right::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 5px;
+  height: 100%;
+  background: var(--red);
+  box-shadow: 0 0 16px rgba(255,0,60,0.6);
+  z-index: 1;
+}
+.panel-right > * { position: relative; z-index: 2; }
+
+/* ── Top deco bar ────────────────────────────────────────────────────────── */
+.top-deco {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--black) 0px, var(--black) 8px,
+    transparent 8px, transparent 12px
+  );
+  z-index: 3;
+}
+
+/* ── Clock ───────────────────────────────────────────────────────────────── */
+.clock-block {
+  position: absolute;
+  top: clamp(16px, 3vh, 28px);
+  right: clamp(20px, 3vw, 40px);
+  text-align: right;
+  z-index: 3;
+}
+.clock-time {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.8vw, 38px);
+  font-weight: 700;
+  color: var(--black);
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+.clock-date {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 0.75vw, 11px);
+  letter-spacing: 0.25em;
+  color: rgba(0,0,0,0.4);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ── System tag ──────────────────────────────────────────────────────────── */
+.sys-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(24px, 4vh, 48px);
+}
+.sys-tag .dot {
+  width: 8px; height: 8px;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  animation: blink 1.6s ease-in-out infinite;
+}
+.sys-tag span {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.8vw, 12px);
+  letter-spacing: 0.3em;
+  color: rgba(0,0,0,0.55);
+  text-transform: uppercase;
+}
+
+/* ── Welcome heading ─────────────────────────────────────────────────────── */
+.heading {
+  margin-bottom: clamp(4px, 1vh, 10px);
+  font-weight: 700;
+  font-size: clamp(30px, 3.8vw, 58px);
+  letter-spacing: 0.02em;
+  color: var(--black);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.heading .accent { color: var(--red); }
+.subheading {
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 1vw, 14px);
+  letter-spacing: 0.2em;
+  color: rgba(0,0,0,0.5);
+  text-transform: uppercase;
+  margin-bottom: clamp(28px, 5vh, 56px);
+}
+
+/* ── Horizontal rule ─────────────────────────────────────────────────────── */
+.h-rule {
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--black) 0px, var(--black) 16px,
+    transparent 16px, transparent 20px
+  );
+  margin-bottom: clamp(20px, 4vh, 44px);
+  opacity: 0.25;
+}
+
+/* ── User block ──────────────────────────────────────────────────────────── */
+.user-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(22px, 4vh, 40px);
+  width: 100%;
+}
+.avatar {
+  width: clamp(42px, 5vw, 58px);
+  height: clamp(42px, 5vw, 58px);
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.avatar svg  { width: 60%; height: 60%; fill: var(--yellow); }
+.avatar img  { width: 100%; height: 100%; object-fit: cover; }
+.user-info { display: flex; flex-direction: column; gap: 2px; }
+.user-name {
+  font-weight: 700;
+  font-size: clamp(18px, 2vw, 28px);
+  letter-spacing: 0.08em;
+  color: var(--black);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.user-role {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.75vw, 11px);
+  letter-spacing: 0.25em;
+  color: rgba(0,0,0,0.45);
+  text-transform: uppercase;
+}
+
+/* ── Password field ──────────────────────────────────────────────────────── */
+.field-group {
+  width: 100%;
+  margin-bottom: clamp(20px, 3.5vh, 36px);
+}
+.field-label {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.75vw, 11px);
+  letter-spacing: 0.3em;
+  color: rgba(0,0,0,0.45);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+.field-wrapper { position: relative; width: 100%; }
+.field-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid var(--black);
+  outline: none;
+  padding: 10px 44px 10px 0;
+  font-family: var(--font-tech);
+  font-weight: 600;
+  font-size: clamp(18px, 2vw, 28px);
+  letter-spacing: 0.25em;
+  color: var(--black);
+  transition: border-color 0.2s;
+  caret-color: var(--red);
+}
+.field-input::placeholder { color: rgba(0,0,0,0.25); font-size: 0.65em; letter-spacing: 0.2em; }
+.field-input:focus { border-bottom-color: var(--red); }
+
+.field-line {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2.5px;
+  width: 0;
+  background: var(--red);
+  transition: width 0.35s ease;
+  pointer-events: none;
+}
+.field-input:focus ~ .field-line { width: 100%; }
+
+.eye-toggle {
+  position: absolute;
+  right: 0; top: 50%; transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: rgba(0,0,0,0.4);
+  transition: color 0.2s;
+  line-height: 0;
+}
+.eye-toggle:hover { color: var(--black); }
+.eye-toggle svg { width: 20px; height: 20px; }
+
+/* ── Error / status message ──────────────────────────────────────────────── */
+.status-msg {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.8vw, 11px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 6px;
+  min-height: 14px;
+  transition: opacity 0.3s;
+  opacity: 0;
+  color: var(--red);
+}
+.status-msg.visible { opacity: 1; }
+.status-msg.success { color: var(--black); }
+
+/* ── CTA row ─────────────────────────────────────────────────────────────── */
+.cta-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: clamp(24px, 4vh, 44px);
+}
+.btn-unlock {
+  flex: 1;
+  position: relative;
+  background: var(--black);
+  color: var(--yellow);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-tech);
+  font-weight: 700;
+  font-size: clamp(14px, 1.4vw, 20px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: clamp(12px, 1.6vh, 18px) 24px;
+  clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn-unlock:hover  { background: var(--red); color: var(--black); }
+.btn-unlock:active { transform: scale(0.98); }
+.btn-unlock:disabled { opacity: 0.6; cursor: wait; }
+.btn-unlock.granted { background: var(--green); color: var(--black); pointer-events: none; }
+
+.btn-arrow { display: inline-block; transition: transform 0.2s; }
+.btn-unlock:hover .btn-arrow { transform: translateX(4px); }
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 0.65vw, 10px);
+  letter-spacing: 0.25em;
+  color: rgba(0,0,0,0.4);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Bottom deco codes ───────────────────────────────────────────────────── */
+.bottom-deco {
+  display: flex;
+  gap: clamp(12px, 2vw, 24px);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.code-tag {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 0.65vw, 10px);
+  letter-spacing: 0.2em;
+  color: rgba(0,0,0,0.3);
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid rgba(0,0,0,0.15);
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+.code-tag.active { color: var(--black); border-color: var(--black); opacity: 0.5; }
+.dot-line { flex: 1; height: 1px; border-top: 1px dashed rgba(0,0,0,0.2); }
+
+/* ── Session selector (caché par défaut, visible si > 1 session) ─────────── */
+.session-row {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: clamp(16px, 2.5vh, 28px);
+}
+.session-row.visible { display: flex; }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.75vw, 11px);
+  letter-spacing: 0.25em;
+  color: rgba(0,0,0,0.45);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.session-select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(0,0,0,0.3);
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.75vw, 11px);
+  letter-spacing: 0.15em;
+  color: var(--black);
+  outline: none;
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 2px 4px;
+}
+
+/* ── Animations ──────────────────────────────────────────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-8px); }
+  40%       { transform: translateX(8px); }
+  60%       { transform: translateX(-5px); }
+  80%       { transform: translateX(5px); }
+}
+.shake { animation: shake 0.4s ease; }
+
+@keyframes glitch-flash {
+  0%   { opacity: 1; filter: none; }
+  10%  { opacity: 0.4; filter: hue-rotate(180deg); }
+  20%  { opacity: 1; filter: none; }
+  30%  { opacity: 0.6; filter: hue-rotate(-30deg); }
+  100% { opacity: 1; filter: none; }
+}
+.glitch { animation: glitch-flash 0.5s ease forwards; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .screen { flex-direction: column; }
+  .panel-left  { flex: 0 0 38%; }
+  .panel-right { flex: 0 0 62%; padding: 24px 28px; }
+  .panel-right::after { width: 100%; height: 4px; top: 0; bottom: auto; left: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="screen">
+
+  <!-- ═══════════════════════════ LEFT PANEL ═══════════════════════════════ -->
+  <div class="panel-left">
+    <!--
+      IMAGE DE FOND :  Remplace bg.jpg par ton fichier.
+      VIDÉO DE FOND  :  Remplace le div.bg-media par :
+        <video class="bg-media" autoplay muted loop playsinline>
+          <source src="bg.mp4" type="video/mp4">
+        </video>
+      Puis dans le CSS, retire le background: url() et ajoute :
+        video.bg-media { width:100%; height:100%; object-fit:cover; }
+    -->
+    <div class="bg-media"></div>
+    <div class="scanlines"></div>
+    <div class="kanji-bg" id="kanjiGrid"></div>
+
+    <div class="logo">
+      <div class="logo-main">CYBER<span class="slash">/</span>PUNK</div>
+      <div class="logo-sub">Night City // Secure Terminal</div>
+    </div>
+
+    <div class="corner corner--tl"></div>
+    <div class="corner corner--br"></div>
+
+    <div class="tech-info">
+      <span class="pulse">● SYSTEM ONLINE</span>
+      <span id="sysDate">SYS DATE: —</span>
+      <span id="sysKernel">KERNEL — // X86_64</span>
+      <span>NODE: NCPD-MAINFRAME-01</span>
+    </div>
+
+    <!-- Power controls -->
+    <div class="power-row" id="powerRow">
+      <button class="power-btn"        id="btnSuspend"  onclick="powerAction('suspend')">SUSPEND</button>
+      <button class="power-btn"        id="btnRestart"  onclick="powerAction('restart')">RESTART</button>
+      <button class="power-btn danger" id="btnShutdown" onclick="powerAction('shutdown')">SHUTDOWN</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ RIGHT PANEL ══════════════════════════════ -->
+  <div class="panel-right" id="rightPanel">
+    <div class="top-deco"></div>
+
+    <div class="clock-block">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate">—</div>
+    </div>
+
+    <div class="sys-tag">
+      <div class="dot"></div>
+      <span id="sysTagText">NCPD // Auth Terminal v3.14</span>
+    </div>
+
+    <h1 class="heading">Welcome<br>Back<span class="accent">.</span></h1>
+    <p class="subheading">Enter your password to unlock</p>
+
+    <div class="h-rule"></div>
+
+    <div class="user-block">
+      <div class="avatar" id="userAvatar">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+      <div class="user-info">
+        <div class="user-name" id="userName">—</div>
+        <div class="user-role" id="userRole">Operator // Access Level 4</div>
+      </div>
+    </div>
+
+    <!-- Session selector (affiché si plusieurs sessions détectées) -->
+    <div class="session-row" id="sessionRow">
+      <span class="session-label">Session //</span>
+      <select class="session-select" id="sessionSelect"></select>
+    </div>
+
+    <div class="field-group">
+      <label for="pwdInput" class="field-label">Authorization Code</label>
+      <div class="field-wrapper">
+        <input
+          id="pwdInput"
+          class="field-input"
+          type="password"
+          placeholder="••••••••••••"
+          autocomplete="current-password"
+          autofocus
+        />
+        <button class="eye-toggle" id="eyeBtn" type="button" aria-label="Toggle visibility">
+          <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="eyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+            <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+        <span class="field-line"></span>
+      </div>
+      <div class="status-msg" id="statusMsg">// ACCESS DENIED</div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn-unlock" id="unlockBtn" type="button">
+        Unlock <span class="btn-arrow">→</span>
+      </button>
+      <span class="badge">S16-AUTH<br>ENCRYPTED</span>
+    </div>
+
+    <div class="bottom-deco">
+      <span class="code-tag active">S16</span>
+      <span class="code-tag">S24</span>
+      <span class="code-tag">NET-4</span>
+      <span class="dot-line"></span>
+      <span class="code-tag">AES-256</span>
+    </div>
+  </div>
+
+</div><!-- /screen -->
+
+<script>
+/* ═════════════════════════════════════════════════════════════════════════════
+   LightDM API — Détection greeter vs navigateur
+   En production (nody-greeter) : window.lightdm est injecté automatiquement.
+   En développement (navigateur) : on crée un mock pour tester sans LightDM.
+═════════════════════════════════════════════════════════════════════════════ */
+const IS_GREETER = typeof lightdm !== 'undefined';
+
+/* ── Mock LightDM pour développement navigateur ─────────────────────────── */
+const MOCK = {
+  users: [{ username: 'kuorashi', display_name: 'Kuorashi', image: '', logged_in: false }],
+  sessions: [
+    { key: 'i3',    name: 'i3',     comment: 'i3 window manager' },
+    { key: 'openbox', name: 'Openbox', comment: '' },
+  ],
+  is_authenticated: false,
+  _mockPass: 'demo',
+  authenticate(username) {
+    console.info('[MOCK] authenticate:', username);
+    setTimeout(() => {
+      if (typeof window.show_prompt === 'function') window.show_prompt('Password:', 1);
+    }, 80);
+  },
+  respond(response) {
+    console.info('[MOCK] respond');
+    this.is_authenticated = (response === this._mockPass);
+    setTimeout(() => {
+      if (typeof window.authentication_complete === 'function') window.authentication_complete();
+    }, 350);
+  },
+  cancel_authentication() {},
+  start_session(key) { console.info('[MOCK] start_session:', key); showGranted(); },
+  shutdown()  { console.info('[MOCK] shutdown');  },
+  restart()   { console.info('[MOCK] restart');   },
+  suspend()   { console.info('[MOCK] suspend');   },
+  can_shutdown: true, can_restart: true, can_suspend: true,
+};
+
+const LDM = IS_GREETER ? lightdm : MOCK;
+
+/* ── Stockage temporaire du mot de passe pour le callback show_prompt ────── */
+let _pendingPwd = '';
+
+/* ── Signaux LightDM ────────────────────────────────────────────────────────
+   nody-greeter appelle ces fonctions sur window quand LightDM émet un signal.
+   IMPORTANT : elles doivent être définies AVANT d'appeler authenticate().    */
+
+window.show_prompt = function(text, type) {
+  // type 0 = prompt texte, 1 = secret (mot de passe)
+  LDM.respond(_pendingPwd);
+};
+
+window.show_message = function(text, type) {
+  // type 0 = info, 1 = erreur PAM
+  if (type === 1) showStatus('// ' + text.toUpperCase(), 'error');
+};
+
+window.authentication_complete = function() {
+  setLoading(false);
+  if (LDM.is_authenticated) {
+    showGranted();
+    const sessions  = LDM.sessions || [];
+    const preferred = sessions.find(s => s.key === 'i3')
+                   || sessions.find(s => s.key === getSelectedSession())
+                   || sessions[0];
+    const key = preferred ? preferred.key : 'i3';
+    setTimeout(() => LDM.start_session(key), 600);
+  } else {
+    showStatus('// ACCESS DENIED — Invalid authorization code', 'error');
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+    triggerShake();
+  }
+};
+
+window.autologin_timer_expired = function() {};
+
+/* ── Init UI ─────────────────────────────────────────────────────────────── */
+(function initUI() {
+  // Utilisateur
+  const user = (LDM.users && LDM.users.length) ? LDM.users[0] : null;
+  if (user) {
+    const displayName = user.display_name || user.username || 'User';
+    document.getElementById('userName').textContent = displayName.toUpperCase();
+
+    if (user.image) {
+      const avatar = document.getElementById('userAvatar');
+      avatar.innerHTML = `<img src="${user.image}" alt="${displayName}">`;
+    }
+  }
+
+  // Sessions
+  const sessions = LDM.sessions || [];
+  const sel = document.getElementById('sessionSelect');
+  sessions.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.key;
+    opt.textContent = s.name;
+    if (s.key === 'i3') opt.selected = true;
+    sel.appendChild(opt);
+  });
+  if (sessions.length > 1) {
+    document.getElementById('sessionRow').classList.add('visible');
+  }
+
+  // Power buttons visibility
+  if (!LDM.can_shutdown) document.getElementById('btnShutdown').style.display = 'none';
+  if (!LDM.can_restart)  document.getElementById('btnRestart').style.display  = 'none';
+  if (!LDM.can_suspend)  document.getElementById('btnSuspend').style.display  = 'none';
+
+  // Tag
+  document.getElementById('sysTagText').textContent =
+    IS_GREETER ? 'NCPD // LightDM Secure Terminal' : 'NCPD // DEV MODE (mock)';
+})();
+
+function getSelectedSession() {
+  return document.getElementById('sessionSelect').value;
+}
+
+/* ── Actions de connexion ───────────────────────────────────────────────── */
+function attemptUnlock() {
+  const pwd = document.getElementById('pwdInput').value;
+
+  if (!pwd.trim()) {
+    showStatus('// NO INPUT — Authorization code required', 'error');
+    triggerShake();
+    return;
+  }
+
+  clearStatus();
+  setLoading(true);
+  _pendingPwd = pwd;
+
+  const user = (LDM.users && LDM.users.length) ? LDM.users[0] : null;
+  if (user) {
+    LDM.authenticate(user.username);
+  } else {
+    setLoading(false);
+    showStatus('// NO USER FOUND', 'error');
+  }
+}
+
+/* ── Actions d'alimentation ─────────────────────────────────────────────── */
+function powerAction(action) {
+  const map = { suspend: 'suspend', restart: 'restart', shutdown: 'shutdown' };
+  if (map[action] && typeof LDM[map[action]] === 'function') {
+    LDM[map[action]]();
+  }
+}
+
+/* ── Helpers UI ─────────────────────────────────────────────────────────── */
+function showStatus(msg, type) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = 'status-msg visible' + (type === 'success' ? ' success' : '');
+}
+function clearStatus() {
+  document.getElementById('statusMsg').classList.remove('visible');
+}
+function setLoading(on) {
+  const btn = document.getElementById('unlockBtn');
+  btn.disabled = on;
+  btn.innerHTML = on
+    ? 'VERIFYING <span class="btn-arrow">⋯</span>'
+    : 'Unlock <span class="btn-arrow">→</span>';
+}
+function showGranted() {
+  const btn = document.getElementById('unlockBtn');
+  btn.className = 'btn-unlock granted';
+  btn.innerHTML = 'GRANTED <span class="btn-arrow">✓</span>';
+  showStatus('// IDENTITY CONFIRMED — Starting session', 'success');
+  setTimeout(() => {
+    document.getElementById('rightPanel').style.opacity = '0';
+    document.querySelector('.panel-left').style.cssText += 'transition:opacity .8s;opacity:0;';
+  }, 500);
+}
+function triggerShake() {
+  const f = document.getElementById('pwdInput');
+  f.classList.remove('shake');
+  void f.offsetWidth; // reflow pour relancer l'animation
+  f.classList.add('shake');
+  f.addEventListener('animationend', () => f.classList.remove('shake'), { once: true });
+}
+
+/* ── Eye toggle ─────────────────────────────────────────────────────────── */
+document.getElementById('eyeBtn').addEventListener('click', () => {
+  const input = document.getElementById('pwdInput');
+  const show  = input.type === 'password';
+  input.type  = show ? 'text' : 'password';
+  document.getElementById('eyeOpen').style.display  = show ? 'none' : '';
+  document.getElementById('eyeClosed').style.display = show ? '' : 'none';
+});
+
+/* ── Keyboard ────────────────────────────────────────────────────────────── */
+document.getElementById('pwdInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { attemptUnlock(); return; }
+  if (e.key.length === 1 || e.key === 'Backspace') clearStatus();
+});
+document.getElementById('unlockBtn').addEventListener('click', attemptUnlock);
+
+/* ═════════════════════════════════════════════════════════════════════════
+   Clock
+═════════════════════════════════════════════════════════════════════════ */
+(function clock() {
+  const DAYS  = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const MONTHS= ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const pad   = n => String(n).padStart(2, '0');
+
+  function tick() {
+    const d = new Date();
+    const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const date = `${DAYS[d.getDay()]} ${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    document.getElementById('clockTime').textContent = time;
+    document.getElementById('clockDate').textContent = date;
+    document.getElementById('sysDate').textContent   = 'SYS DATE: ' + date;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+/* ═════════════════════════════════════════════════════════════════════════
+   Katakana rain
+═════════════════════════════════════════════════════════════════════════ */
+(function kanjiRain() {
+  const CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789';
+  const grid  = document.getElementById('kanjiGrid');
+  const COLS  = 14;
+
+  for (let c = 0; c < COLS; c++) {
+    const col = document.createElement('div');
+    col.className = 'kanji-col';
+    for (let r = 0; r < 30; r++) {
+      const s = document.createElement('span');
+      s.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+      const dur   = 6 + Math.random() * 14;
+      const delay = -(Math.random() * dur);
+      s.style.cssText = `animation-duration:${dur}s;animation-delay:${delay}s`;
+      col.appendChild(s);
+    }
+    grid.appendChild(col);
+  }
+
+  setInterval(() => {
+    document.querySelectorAll('.kanji-col span').forEach(s => {
+      if (Math.random() < 0.05) s.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+    });
+  }, 200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=Cyberpunk
+Description=Cyberpunk 2077-inspired login screen — Night City Access System
+Author=rice
+Version=1.0
+License=MIT
+MainScript=Main.qml
+QtVersion=6
